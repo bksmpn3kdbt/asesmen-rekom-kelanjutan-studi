@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asesmen Psikiatri, Bakat Minat, Gaya Belajar VARK &amp; Karir — SMPN 3 Kedungbanteng</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- html2pdf.js untuk ekspor PDF A4 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #F8FAFC;
+            color: #1E293B;
+        }
+
+        /* Tombol skala Likert ramah sentuhan HP & Laptop */
+        .likert-radio:checked + .likert-label {
+            background-color: #1E3A5F;
+            color: #FFFFFF;
+            border-color: #1E3A5F;
+            box-shadow: 0 4px 10px -2px rgba(30, 58, 95, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .likert-label {
+            transition: all 0.15s ease-in-out;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.28s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Mode ekspor PDF & Cetak A4 */
+        .pdf-export-mode .no-print,
+        .pdf-export-mode textarea.reflection-input {
+            display: none !important;
+        }
+
+        .pdf-export-mode .print-reflection-output {
+            display: block !important;
+        }
+
+        .print-reflection-output {
+            display: none;
+        }
+
+        .avoid-break {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 10mm 12mm;
+            }
+            body {
+                background-color: #FFFFFF !important;
+                color: #0F172A !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print,
+            textarea.reflection-input {
+                display: none !important;
+            }
+            .print-reflection-output {
+                display: block !important;
+            }
+            #report-container {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+            }
+            .avoid-break {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-teal-100 selection:text-teal-900">
+
+    <!-- Header Resmi Aplikasi (Disembunyikan saat Print / PDF) -->
+    <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="school-logo-slot w-11 h-12 flex items-center justify-center shrink-0"></div>
+                <div>
+                    <h1 class="text-sm sm:text-base font-extrabold text-[#1E3A5F] leading-tight">SMP NEGERI 3 KEDUNGBANTENG</h1>
+                    <p class="text-[11px] sm:text-xs text-[#0F766E] font-semibold">Asesmen Psikiatri, Bakat Minat, Gaya Belajar VARK &amp; Penjurusan Karir Kelas IX</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="triggerLogoUpload()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition flex items-center gap-1.5" title="Unggah file logo sekolah (.jpg/.png)">
+                    <svg class="w-3.5 h-3.5 text-[#0F766E]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                    <span>Ganti Logo (.jpg/.png)</span>
+                </button>
+                <button type="button" id="btn-reset-logo" onclick="resetSchoolLogo()" class="hidden px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-medium transition">
+                    Reset Logo
+                </button>
+                <button type="button" onclick="runDemoSimulation()" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold transition flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 text-amber-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span>Isi Simulasi Demo</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Input File Tersembunyi untuk Unggah Logo Sekolah -->
+    <input type="file" id="logo-file-input" accept="image/png, image/jpeg, image/jpg, image/webp" class="hidden" onchange="handleLogoUpload(event)">
+
+    <!-- Toast Notifikasi -->
+    <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-7">
+
+        <!-- ========================================================= -->
+        <!-- BAGIAN 1: WIZARD ASESMEN 6 LANGKAH (LANGSUNG TAMPIL)      -->
+        <!-- ========================================================= -->
+        <section id="view-wizard" class="fade-in space-y-5">
+
+            <!-- Catatan Singkat Etika Psikiatri -->
+            <div class="bg-amber-50/90 border border-amber-200 rounded-xl px-4 py-3 flex items-start gap-3">
+                <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <p class="text-xs text-amber-950 leading-relaxed">
+                    <strong class="font-bold">Catatan Etika Psikiatri &amp; Kerahasiaan:</strong> Instrumen ini memadukan <em>Holland's RIASEC</em>, <em>Big Five OCEAN</em>, <em>Kecerdasan Majemuk</em>, <em>Gaya Belajar VARK</em>, dan <em>Skrining Psikososial SDQ/WHO-5</em> untuk pemetaan potensi &amp; konseling penjurusan SMA/SMK. Hasil ini <strong>bukan diagnosis klinis gangguan jiwa tunggal</strong> dan bersifat konfidensial.
+                </p>
+            </div>
+
+            <!-- Progress Bar 6 Langkah -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold text-slate-800 mb-2">
+                    <span id="wizard-step-title">Langkah 1 dari 6: Identitas &amp; Biodata Murid</span>
+                    <span id="wizard-step-percent" class="text-[#1E3A5F]">17%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="wizard-progress-bar" class="h-full bg-gradient-to-r from-[#1E3A5F] to-[#0F766E] rounded-full transition-all duration-300" style="width: 17%"></div>
+                </div>
+                <div class="grid grid-cols-6 gap-1 mt-3 text-[10px] sm:text-[11px] text-center font-medium text-slate-400">
+                    <div id="step-ind-1" class="text-[#1E3A5F] font-bold">1. Identitas</div>
+                    <div id="step-ind-2">2. RIASEC</div>
+                    <div id="step-ind-3">3. OCEAN</div>
+                    <div id="step-ind-4">4. Bakat</div>
+                    <div id="step-ind-5">5. VARK</div>
+                    <div id="step-ind-6">6. Psikososial</div>
+                </div>
+            </div>
+
+            <!-- Banner Validasi Error -->
+            <div id="wizard-error-banner" class="hidden p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm flex items-center gap-3">
+                <svg class="w-5 h-5 text-rose-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span id="wizard-error-text">Mohon lengkapi seluruh kolom/pernyataan sebelum melanjutkan.</span>
+            </div>
+
+            <!-- Form 6 Langkah -->
+            <form id="assessment-form" onsubmit="return false;" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-8 shadow-xs">
+
+                <!-- LANGKAH 1: IDENTITAS & BIODATA MURID -->
+                <div id="step-1" class="wizard-step space-y-5">
+                    <div class="border-b border-slate-100 pb-4">
+                        <h2 class="text-lg sm:text-xl font-bold text-[#1E3A5F]">Langkah 1: Identitas &amp; Biodata Murid Kelas IX</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">Lengkapi data diri berikut untuk dicantumkan pada Lembar Hasil Asesmen resmi SMP Negeri 3 Kedungbanteng.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                        <div>
+                            <label for="student-name" class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Lengkap <span class="text-rose-500">*</span></label>
+                            <input type="text" id="student-name" placeholder="Contoh: Nadia Kusuma Putri" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-[#0F766E] focus:ring-2 focus:ring-teal-100 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label for="student-nisn" class="block text-sm font-semibold text-slate-700 mb-1.5">NISN / No. Absen <span class="text-rose-500">*</span></label>
+                            <input type="text" id="student-nisn" placeholder="Contoh: 0104582913 / 14" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-[#0F766E] focus:ring-2 focus:ring-teal-100 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label for="student-class" class="block text-sm font-semibold text-slate-700 mb-1.5">Kelas <span class="text-rose-500">*</span></label>
+                            <select id="student-class" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-[#0F766E] focus:ring-2 focus:ring-teal-100 outline-none text-sm bg-white">
+                                <option value="">-- Pilih Kelas --</option>
+                                <option value="IX A">Kelas IX A</option>
+                                <option value="IX B">Kelas IX B</option>
+                                <option value="IX C">Kelas IX C</option>
+                                <option value="IX D">Kelas IX D</option>
+                                <option value="IX E">Kelas IX E</option>
+                                <option value="IX F">Kelas IX F</option>
+                                <option value="IX G">Kelas IX G</option>
+                                <option value="IX H">Kelas IX H</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="student-gender" class="block text-sm font-semibold text-slate-700 mb-1.5">Jenis Kelamin <span class="text-rose-500">*</span></label>
+                            <select id="student-gender" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-[#0F766E] focus:ring-2 focus:ring-teal-100 outline-none text-sm bg-white">
+                                <option value="">-- Pilih Jenis Kelamin --</option>
+                                <option value="Laki-laki">Laki-laki</option>
+                                <option value="Perempuan">Perempuan</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="student-dob" class="block text-sm font-semibold text-slate-700 mb-1.5">Tanggal Lahir <span class="text-rose-500">*</span></label>
+                            <input type="date" id="student-dob" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-[#0F766E] focus:ring-2 focus:ring-teal-100 outline-none text-sm bg-white">
+                        </div>
+                        <div>
+                            <label for="student-parent" class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Orang Tua / Wali <span class="text-rose-500">*</span></label>
+                            <input type="text" id="student-parent" placeholder="Contoh: Bpk. Slamet Riyadi" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-[#0F766E] focus:ring-2 focus:ring-teal-100 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label for="student-dream" class="block text-sm font-semibold text-slate-700 mb-1.5">Cita-Cita Awal / Rencana Setelah Lulus <span class="text-rose-500">*</span></label>
+                            <input type="text" id="student-dream" placeholder="Contoh: Network Engineer, Dokter, Desainer Grafis" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-[#0F766E] focus:ring-2 focus:ring-teal-100 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label for="student-date" class="block text-sm font-semibold text-slate-700 mb-1.5">Tanggal Asesmen <span class="text-rose-500">*</span></label>
+                            <input type="date" id="student-date" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-[#0F766E] focus:ring-2 focus:ring-teal-100 outline-none text-sm bg-white">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LANGKAH 2: HOLLAND'S RIASEC (18 BUTIR) -->
+                <div id="step-2" class="wizard-step hidden space-y-5">
+                    <div class="border-b border-slate-100 pb-4">
+                        <h2 class="text-lg sm:text-xl font-bold text-[#1E3A5F]">Langkah 2: Minat Karir — Holland's RIASEC (18 Pernyataan)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">Skala: <strong>1</strong> = Sangat Tidak Sesuai, <strong>2</strong> = Tidak Sesuai, <strong>3</strong> = Netral, <strong>4</strong> = Sesuai, <strong>5</strong> = Sangat Sesuai.</p>
+                    </div>
+                    <div id="riasec-questions" class="space-y-4"></div>
+                </div>
+
+                <!-- LANGKAH 3: BIG FIVE OCEAN (15 BUTIR) -->
+                <div id="step-3" class="wizard-step hidden space-y-5">
+                    <div class="border-b border-slate-100 pb-4">
+                        <h2 class="text-lg sm:text-xl font-bold text-[#1E3A5F]">Langkah 3: Kepribadian — Big Five / OCEAN (15 Pernyataan)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">Jawablah dengan jujur sesuai kebiasaan sehari-hari (<strong>1</strong> = Sangat Tidak Sesuai s.d. <strong>5</strong> = Sangat Sesuai).</p>
+                    </div>
+                    <div id="ocean-questions" class="space-y-4"></div>
+                </div>
+
+                <!-- LANGKAH 4: KECERDASAN MAJEMUK (16 BUTIR) -->
+                <div id="step-4" class="wizard-step hidden space-y-5">
+                    <div class="border-b border-slate-100 pb-4">
+                        <h2 class="text-lg sm:text-xl font-bold text-[#1E3A5F]">Langkah 4: Bakat &amp; Kecerdasan Majemuk — Howard Gardner (16 Pernyataan)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">Nilai seberapa kuat kemampuan alami berikut ada pada diri Anda (<strong>1</strong> = Sangat Tidak Sesuai s.d. <strong>5</strong> = Sangat Sesuai).</p>
+                    </div>
+                    <div id="talent-questions" class="space-y-4"></div>
+                </div>
+
+                <!-- LANGKAH 5: GAYA BELAJAR VARK (16 BUTIR) -->
+                <div id="step-5" class="wizard-step hidden space-y-5">
+                    <div class="border-b border-slate-100 pb-4">
+                        <h2 class="text-lg sm:text-xl font-bold text-[#1E3A5F]">Langkah 5: Gaya Belajar — Model VARK (16 Pernyataan)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">Pilih kebiasaan belajar yang paling memudahkan Anda memahami pelajaran (<strong>1</strong> = Sangat Tidak Sesuai s.d. <strong>5</strong> = Sangat Sesuai).</p>
+                    </div>
+                    <div id="vark-questions" class="space-y-4"></div>
+                </div>
+
+                <!-- LANGKAH 6: SKRINING PSIKOSOSIAL SDQ/WHO-5 (10 BUTIR) -->
+                <div id="step-6" class="wizard-step hidden space-y-5">
+                    <div class="border-b border-slate-100 pb-4">
+                        <h2 class="text-lg sm:text-xl font-bold text-[#1E3A5F]">Langkah 6: Skrining Kesejahteraan &amp; Kesiapan Psikososial (SDQ / WHO-5 — 10 Pernyataan)</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">Bersifat suportif, rahasia, dan non-stigma untuk membantu Guru BK &amp; Psikiater memberi pendampingan terbaik (<strong>1</strong> = Sangat Tidak Sesuai s.d. <strong>5</strong> = Sangat Sesuai).</p>
+                    </div>
+                    <div id="sdq-questions" class="space-y-4"></div>
+                </div>
+
+                <!-- Navigasi Wizard -->
+                <div class="mt-8 pt-5 border-t border-slate-200 flex items-center justify-between gap-3">
+                    <button type="button" id="btn-prev" onclick="prevStep()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                        <span>Sebelumnya</span>
+                    </button>
+                    <button type="button" id="btn-next" onclick="nextStep()" class="px-6 py-2.5 rounded-xl bg-[#1E3A5F] hover:bg-slate-800 text-white font-semibold text-sm transition shadow-sm flex items-center gap-2">
+                        <span id="btn-next-text">Berikutnya</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- BAGIAN 2: LEMBAR HASIL ASESMEN RESMI & EKSPOR PDF A4      -->
+        <!-- ========================================================= -->
+        <section id="view-results" class="hidden fade-in space-y-5">
+
+            <!-- Toolbar Aksi (Tersembunyi saat Print / PDF) -->
+            <div class="no-print bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="editAnswers()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        <span>Edit Jawaban</span>
+                    </button>
+                    <button type="button" onclick="startNewStudent()" class="px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold text-xs sm:text-sm transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                        <span>Asesmen Murid Baru</span>
+                    </button>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="btn-download-pdf" onclick="downloadPDF()" class="px-4 py-2 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white font-bold text-xs sm:text-sm transition shadow-sm flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        <span>Unduh Hasil Asesmen (PDF)</span>
+                    </button>
+                    <button type="button" onclick="printReport()" class="px-4 py-2 rounded-xl bg-[#1E3A5F] hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm transition shadow-sm flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                        <span>Cetak / Print A4</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- KONTEN LEMBAR HASIL RESMI A4 -->
+            <div id="report-container" class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-9 shadow-sm space-y-6">
+
+                <!-- KOP SURAT RESMI -->
+                <div class="border-b-[3px] border-double border-slate-900 pb-4">
+                    <div class="flex items-center gap-4 sm:gap-6">
+                        <div class="school-logo-slot w-20 h-22 sm:w-24 sm:h-26 flex items-center justify-center shrink-0"></div>
+                        <div class="flex-1 text-center">
+                            <p class="text-xs sm:text-sm font-bold tracking-wider text-slate-800 uppercase">PEMERINTAH KABUPATEN BANYUMAS</p>
+                            <p class="text-xs sm:text-sm font-bold tracking-wider text-slate-800 uppercase">DINAS PENDIDIKAN</p>
+                            <h2 class="text-lg sm:text-2xl font-extrabold text-[#1E3A5F] tracking-tight leading-tight mt-0.5">SMP NEGERI 3 KEDUNGBANTENG</h2>
+                            <p class="text-[11px] sm:text-xs text-slate-600 mt-0.5">Jl. Raya Kedungbanteng, Kec. Kedungbanteng, Kab. Banyumas, Jawa Tengah</p>
+                        </div>
+                        <div class="hidden sm:block w-20 shrink-0"></div>
+                    </div>
+                </div>
+
+                <!-- JUDUL DOKUMEN & BIODATA -->
+                <div class="text-center">
+                    <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 tracking-wide uppercase">
+                        LEMBAR HASIL ASESMEN PSIKIATRI, BAKAT MINAT, GAYA BELAJAR &amp; PENJURUSAN KARIR
+                    </h3>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                        <span id="res-reg-no">No. Reg: -</span> &nbsp;|&nbsp; <span id="res-date-display">Tanggal: -</span> &nbsp;|&nbsp; <span class="text-[#0F766E] font-bold">DOKUMEN KONFIDENSIAL</span>
+                    </p>
+                </div>
+
+                <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 avoid-break">
+                    <table class="w-full text-xs sm:text-sm text-left">
+                        <tbody class="divide-y divide-slate-200/70">
+                            <tr>
+                                <td class="py-1.5 text-slate-500 w-36">Nama Lengkap</td>
+                                <td class="py-1.5 font-bold text-slate-900" id="res-name">-</td>
+                                <td class="py-1.5 text-slate-500 w-36">Kelas</td>
+                                <td class="py-1.5 font-bold text-slate-900" id="res-class">-</td>
+                            </tr>
+                            <tr>
+                                <td class="py-1.5 text-slate-500">NISN / No. Absen</td>
+                                <td class="py-1.5 font-bold text-slate-900" id="res-nisn">-</td>
+                                <td class="py-1.5 text-slate-500">Jenis Kelamin</td>
+                                <td class="py-1.5 font-bold text-slate-900" id="res-gender">-</td>
+                            </tr>
+                            <tr>
+                                <td class="py-1.5 text-slate-500">Tanggal Lahir</td>
+                                <td class="py-1.5 font-bold text-slate-900" id="res-dob">-</td>
+                                <td class="py-1.5 text-slate-500">Orang Tua / Wali</td>
+                                <td class="py-1.5 font-bold text-slate-900" id="res-parent">-</td>
+                            </tr>
+                            <tr>
+                                <td class="py-1.5 text-slate-500">Cita-Cita Awal</td>
+                                <td class="py-1.5 font-bold text-slate-900" colspan="3" id="res-dream">-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- BAGIAN 1: HOLLAND'S RIASEC -->
+                <div class="space-y-3 avoid-break">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+                        <h3 class="text-sm sm:text-base font-bold text-[#1E3A5F]">1. Profil Minat Karir (Holland's RIASEC)</h3>
+                        <span class="px-3 py-1 rounded-full bg-[#1E3A5F] text-white text-xs font-bold tracking-wider">
+                            Kode Holland: <span id="res-holland-code">-</span>
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                        <div class="flex justify-center items-center bg-slate-50 rounded-xl p-3 border border-slate-200">
+                            <div id="riasec-radar-svg" class="w-full max-w-[265px]"></div>
+                        </div>
+                        <div id="riasec-bars-container" class="space-y-2"></div>
+                    </div>
+                </div>
+
+                <!-- BAGIAN 2: BIG FIVE OCEAN -->
+                <div class="space-y-3 avoid-break">
+                    <div class="border-b border-slate-200 pb-2">
+                        <h3 class="text-sm sm:text-base font-bold text-[#1E3A5F]">2. Profil Kepribadian Belajar (Big Five / OCEAN)</h3>
+                    </div>
+                    <div id="ocean-bars-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                </div>
+
+                <!-- BAGIAN 3: 3 BAKAT & KECERDASAN MAJEMUK DOMINAN -->
+                <div class="space-y-3 avoid-break">
+                    <div class="border-b border-slate-200 pb-2">
+                        <h3 class="text-sm sm:text-base font-bold text-[#1E3A5F]">3. Tiga Bakat &amp; Kecerdasan Majemuk Dominan (Howard Gardner)</h3>
+                    </div>
+                    <div id="res-top-talents" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+                </div>
+
+                <!-- BAGIAN 4: PROFIL GAYA BELAJAR VARK -->
+                <div class="rounded-2xl border border-teal-200 bg-teal-50/35 p-4 sm:p-5 space-y-3.5 avoid-break">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-teal-200/80 pb-2">
+                        <h3 class="text-sm sm:text-base font-bold text-[#1E3A5F]">4. Profil Gaya Belajar (Model VARK)</h3>
+                        <span id="res-vark-badge" class="px-3 py-1 rounded-full bg-[#0F766E] text-white text-xs font-bold">-</span>
+                    </div>
+                    <div id="vark-bars-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                    <div class="bg-white rounded-xl border border-teal-200/70 p-3.5">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-[#0F766E] mb-2">Strategi Belajar Personal &amp; Peran Orang Tua / Guru</h4>
+                        <div id="res-vark-strategies" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-700"></div>
+                    </div>
+                </div>
+
+                <!-- BAGIAN 5: SKRINING KESEJAHTERAAN PSIKOSOSIAL SDQ / WHO-5 -->
+                <div id="res-sdq-card" class="rounded-xl border p-4 avoid-break">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900">5. Skrining Kesejahteraan &amp; Kesiapan Psikososial (SDQ &amp; WHO-5)</h3>
+                        <span id="res-sdq-badge" class="px-3 py-1 rounded-full text-xs font-bold">-</span>
+                    </div>
+                    <p id="res-sdq-desc" class="text-xs leading-relaxed"></p>
+                </div>
+
+                <!-- BAGIAN 6: REKOMENDASI PENJURUSAN SMA vs SMK -->
+                <div class="rounded-2xl border-2 border-[#1E3A5F]/25 bg-blue-50/35 p-4 sm:p-5 space-y-3 avoid-break">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#1E3A5F]">6. Rekomendasi Penjurusan Pendidikan Lanjutan (SMA vs SMK)</span>
+                            <h3 id="res-main-track-title" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">-</h3>
+                        </div>
+                        <div class="flex items-center gap-3 bg-white px-4 py-2 rounded-xl border border-slate-200 shrink-0">
+                            <div class="text-center">
+                                <div class="text-[10px] font-bold uppercase text-slate-500">SMA</div>
+                                <div id="res-sma-score" class="text-base font-extrabold text-[#1E3A5F]">0%</div>
+                            </div>
+                            <div class="h-6 w-px bg-slate-200"></div>
+                            <div class="text-center">
+                                <div class="text-[10px] font-bold uppercase text-slate-500">SMK</div>
+                                <div id="res-smk-score" class="text-base font-extrabold text-[#0F766E]">0%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p id="res-track-rationale" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                        <div class="bg-white rounded-xl p-3.5 border border-slate-200">
+                            <h4 id="res-primary-options-title" class="text-xs font-bold uppercase tracking-wider text-[#1E3A5F] mb-2">Rekomendasi Utama</h4>
+                            <ul id="res-primary-options-list" class="space-y-1.5 text-xs text-slate-800"></ul>
+                        </div>
+                        <div class="bg-white rounded-xl p-3.5 border border-slate-200">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Jalur Alternatif</h4>
+                            <p id="res-alt-track-desc" class="text-[11px] text-slate-600 mb-2"></p>
+                            <ul id="res-alt-options-list" class="space-y-1 text-xs text-slate-700"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BAGIAN 7: 6 REKOMENDASI PROFESI & KARIER MASA DEPAN -->
+                <div class="space-y-3 avoid-break">
+                    <div class="border-b border-slate-200 pb-2">
+                        <h3 class="text-sm sm:text-base font-bold text-[#1E3A5F]">7. Rekomendasi 6 Profesi &amp; Karier Masa Depan</h3>
+                    </div>
+                    <div id="res-professions-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                </div>
+
+                <!-- BAGIAN 8: LEMBAR REFLEKSI MURID INTERAKTIF (3 KOLOM) -->
+                <div class="space-y-3 avoid-break">
+                    <div class="border-b border-slate-200 pb-2">
+                        <h3 class="text-sm sm:text-base font-bold text-[#1E3A5F]">8. Lembar Refleksi Murid</h3>
+                        <p class="text-xs text-slate-500 no-print">Isi refleksi berikut. Saat dicetak atau diunduh ke PDF, isian otomatis tampil sebagai paragraf rapi.</p>
+                    </div>
+                    <div class="grid grid-cols-1 gap-3">
+                        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+                            <label for="ref-1" class="block text-xs font-bold text-slate-800 mb-1.5">a. Bagaimana perasaan dan pandangan saya terhadap rekomendasi penjurusan (SMA/SMK) dan profesi di atas?</label>
+                            <textarea id="ref-1" rows="2" oninput="syncReflection(1)" placeholder="Tuliskan tanggapan jujur murid di sini..." class="reflection-input w-full p-2 rounded-lg border border-slate-300 text-xs bg-white outline-none focus:border-[#0F766E]"></textarea>
+                            <div id="ref-out-1" class="print-reflection-output text-xs leading-relaxed min-h-[28px] whitespace-pre-line italic text-slate-500">(Belum diisi)</div>
+                        </div>
+                        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+                            <label for="ref-2" class="block text-xs font-bold text-slate-800 mb-1.5">b. Strategi belajar (VARK) dan kebiasaan positif apa yang akan saya terapkan untuk menghadapi kelulusan kelas IX?</label>
+                            <textarea id="ref-2" rows="2" oninput="syncReflection(2)" placeholder="Tuliskan rencana belajar yang akan dilakukan..." class="reflection-input w-full p-2 rounded-lg border border-slate-300 text-xs bg-white outline-none focus:border-[#0F766E]"></textarea>
+                            <div id="ref-out-2" class="print-reflection-output text-xs leading-relaxed min-h-[28px] whitespace-pre-line italic text-slate-500">(Belum diisi)</div>
+                        </div>
+                        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+                            <label for="ref-3" class="block text-xs font-bold text-slate-800 mb-1.5">c. Kesepakatan atau hal yang ingin saya diskusikan bersama Orang Tua / Wali dan Guru BK untuk persiapan PPDB:</label>
+                            <textarea id="ref-3" rows="2" oninput="syncReflection(3)" placeholder="Tuliskan catatan diskusi bersama orang tua/wali..." class="reflection-input w-full p-2 rounded-lg border border-slate-300 text-xs bg-white outline-none focus:border-[#0F766E]"></textarea>
+                            <div id="ref-out-3" class="print-reflection-output text-xs leading-relaxed min-h-[28px] whitespace-pre-line italic text-slate-500">(Belum diisi)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BLOK TANDA TANGAN RESMI (2 BARIS x 2 KOLOM) -->
+                <div class="pt-6 border-t border-slate-200 avoid-break space-y-8">
+                    <!-- Baris 1: Kepala Sekolah & Guru BK -->
+                    <div class="grid grid-cols-2 gap-8 text-center text-xs text-slate-800">
+                        <div>
+                            <p class="leading-relaxed">Mengetahui,</p>
+                            <p class="font-semibold mb-16">Kepala SMP Negeri 3 Kedungbanteng</p>
+                            <p class="font-bold underline decoration-slate-700 underline-offset-4">Purwoko Jugo Prijono, S. Pd</p>
+                            <p class="text-[11px] text-slate-600 mt-0.5">NIP. 19680126 199802 1 002</p>
+                        </div>
+                        <div>
+                            <p class="leading-relaxed">Kedungbanteng, <span id="res-sign-date">-</span></p>
+                            <p class="font-semibold mb-16">Guru Bimbingan dan Konseling (BK)</p>
+                            <p class="font-bold underline decoration-slate-700 underline-offset-4">Farid Ahmat Toga, S. Pd</p>
+                            <p class="text-[11px] text-slate-600 mt-0.5">NIP. 19860624 201001 1 008</p>
+                        </div>
+                    </div>
+
+                    <!-- Baris 2: Psikiater / Pemeriksa & Orang Tua / Wali Murid -->
+                    <div class="grid grid-cols-2 gap-8 text-center text-xs text-slate-800">
+                        <div>
+                            <p class="font-semibold mb-16">Psikiater / Pemeriksa</p>
+                            <p class="text-slate-700">( ................................................ )</p>
+                        </div>
+                        <div>
+                            <p class="font-semibold mb-16">Orang Tua / Wali Murid</p>
+                            <p class="font-semibold text-slate-800" id="res-sign-parent">( ................................................ )</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="no-print border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
+        &copy; 2026 SMP Negeri 3 Kedungbanteng, Kabupaten Banyumas — Unit Layanan Psikiatri &amp; Bimbingan Konseling.
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- LOGIKA JAVASCRIPT LENGKAP                                 -->
+    <!-- ========================================================= -->
+    <script>
+        /* =========================================================
+           1. LOGO SEKOLAH PRESISI (SVG DEFAULT + OPSIONAL UPLOAD)
+           ========================================================= */
+        const LOGO_STORAGE_KEY = 'smpn3_kdbt_custom_logo_v3';
+
+        const DEFAULT_SCHOOL_LOGO_SVG = `
+            <svg viewBox="0 0 220 265" class="w-full h-full object-contain" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo SMPN 3 Kedungbanteng">
+                <defs>
+                    <path id="kdbtArc" d="M 32,96 A 80,76 0 0,1 188,96" />
+                </defs>
+                <!-- Perisai Luar Hitam -->
+                <path d="M 45,14 Q 110,44 175,14 Q 190,46 210,58 Q 196,118 202,162 Q 204,218 148,236 Q 124,244 110,256 Q 96,244 72,236 Q 16,218 18,162 Q 24,118 10,58 Q 30,46 45,14 Z" fill="#111827" />
+                <!-- Bingkai Kuning Keemasan -->
+                <path d="M 48,22 Q 110,50 172,22 Q 186,51 203,62 Q 190,118 196,161 Q 198,212 145,229 Q 123,237 110,248 Q 97,237 75,229 Q 22,212 24,161 Q 30,118 17,62 Q 34,51 48,22 Z" fill="#FACC15" />
+                <!-- Perisai Dalam Putih -->
+                <path d="M 52,29 Q 110,55 168,29 Q 181,56 196,66 Q 184,118 190,160 Q 192,206 142,222 Q 122,230 110,240 Q 98,230 78,222 Q 28,206 30,160 Q 36,118 24,66 Q 39,56 52,29 Z" fill="#FFFFFF" stroke="#111827" stroke-width="2.5" />
+
+                <!-- Teks Melengkung SMPN 3 KEDUNGBANTENG -->
+                <text font-family="Inter, Arial, sans-serif" font-size="13.5" font-weight="900" fill="#111827" letter-spacing="0.4">
+                    <textPath href="#kdbtArc" startOffset="50%" text-anchor="middle">SMPN 3 KEDUNGBANTENG</textPath>
+                </text>
+
+                <!-- Bentuk Gunung / Atap Biru -->
+                <path d="M 54,132 L 106,102 L 114,102 L 166,132 L 158,158 Q 134,148 110,156 Q 86,148 62,158 Z" fill="#0284C7" />
+
+                <!-- Buku Putih Terbuka -->
+                <path d="M 46,184 L 54,158 Q 84,148 110,160 Q 136,148 166,158 L 174,184 Q 140,174 110,184 Q 80,174 46,184 Z" fill="#FFFFFF" stroke="#111827" stroke-width="2.2" stroke-linejoin="round" />
+
+                <!-- Pena Merah Tegak -->
+                <path d="M 107,84 L 113,84 L 116,144 L 113,152 L 116,162 L 110,178 L 104,162 L 107,152 L 104,144 Z" fill="#B91C1C" stroke="#111827" stroke-width="1.8" stroke-linejoin="round" />
+                <circle cx="110" cy="162" r="2.2" fill="#FFFFFF" stroke="#111827" stroke-width="1" />
+
+                <!-- Bintang Kuning di Puncak -->
+                <polygon points="110,64 114,75 126,75.5 116.5,82.5 120,93.5 110,87 100,93.5 103.5,82.5 94,75.5 106,75" fill="#FDE047" stroke="#111827" stroke-width="1.6" stroke-linejoin="round" />
+
+                <!-- Rangkaian Padi Kuning (Kiri) -->
+                <g stroke="#111827" stroke-width="1.2">
+                    <path d="M 96,186 C 58,176 42,132 58,86" fill="none" stroke="#111827" stroke-width="2.2" />
+                    <ellipse cx="55" cy="96" rx="4" ry="8" transform="rotate(-25 55 96)" fill="#FACC15" />
+                    <ellipse cx="48" cy="112" rx="4" ry="8" transform="rotate(-18 48 112)" fill="#FACC15" />
+                    <ellipse cx="47" cy="129" rx="4" ry="8" transform="rotate(-5 47 129)" fill="#FACC15" />
+                    <ellipse cx="51" cy="146" rx="4" ry="8" transform="rotate(14 51 146)" fill="#FACC15" />
+                    <ellipse cx="60" cy="161" rx="4" ry="8" transform="rotate(30 60 161)" fill="#FACC15" />
+                    <ellipse cx="74" cy="173" rx="4" ry="8" transform="rotate(48 74 173)" fill="#FACC15" />
+                </g>
+
+                <!-- Rangkaian Kapas Putih & Daun Hijau (Kanan) -->
+                <g stroke="#111827" stroke-width="1.2">
+                    <path d="M 124,186 C 162,176 178,132 162,86" fill="none" stroke="#111827" stroke-width="2.2" />
+                    <circle cx="158" cy="95" r="6.5" fill="#FFFFFF" />
+                    <circle cx="168" cy="111" r="6.5" fill="#FFFFFF" />
+                    <circle cx="171" cy="128" r="6.5" fill="#FFFFFF" />
+                    <circle cx="168" cy="145" r="6.5" fill="#FFFFFF" />
+                    <circle cx="158" cy="160" r="6.5" fill="#FFFFFF" />
+                    <circle cx="144" cy="172" r="6.5" fill="#FFFFFF" />
+                    <path d="M 153,102 L 162,106 M 162,118 L 170,121 M 163,136 L 171,138 M 157,152 L 166,154 M 146,166 L 155,168" stroke="#15803D" stroke-width="2.8" stroke-linecap="round" />
+                </g>
+
+                <!-- 5 Cincin Bertautan -->
+                <g fill="none" stroke-width="3.2">
+                    <circle cx="82" cy="196" r="10.5" stroke="#111827" />
+                    <circle cx="109" cy="196" r="10.5" stroke="#15803D" />
+                    <circle cx="136" cy="196" r="10.5" stroke="#CBD5E1" />
+                    <circle cx="95.5" cy="203" r="10.5" stroke="#B91C1C" />
+                    <circle cx="122.5" cy="203" r="10.5" stroke="#EAB308" />
+                </g>
+
+                <!-- Pita BANYUMAS -->
+                <path d="M 40,206 L 58,218 Q 110,234 162,218 L 180,206 L 166,228 Q 110,246 54,228 Z" fill="#FFFFFF" stroke="#111827" stroke-width="1.8" stroke-linejoin="round" />
+                <text x="110" y="232" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="900" fill="#111827" letter-spacing="1.6">BANYUMAS</text>
+            </svg>
+        `;
+
+        function renderSchoolLogos() {
+            const savedDataUrl = localStorage.getItem(LOGO_STORAGE_KEY);
+            document.querySelectorAll('.school-logo-slot').forEach(slot => {
+                if (savedDataUrl) {
+                    slot.innerHTML = `<img src="${savedDataUrl}" alt="Logo SMPN 3 Kedungbanteng" class="w-full h-full object-contain rounded-md" />`;
+                } else {
+                    slot.innerHTML = DEFAULT_SCHOOL_LOGO_SVG;
+                }
+            });
+            const resetBtn = document.getElementById('btn-reset-logo');
+            if (resetBtn) resetBtn.classList.toggle('hidden', !savedDataUrl);
+        }
+
+        function triggerLogoUpload() {
+            document.getElementById('logo-file-input').click();
+        }
+
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                showToast('Mohon pilih file gambar (.jpg, .png, atau .webp).', 'info');
+                return;
+            }
+            if (file.size > 2.5 * 1024 * 1024) {
+                showToast('Ukuran gambar maksimal 2.5 MB agar PDF tetap ringan.', 'info');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    localStorage.setItem(LOGO_STORAGE_KEY, e.target.result);
+                    renderSchoolLogos();
+                    showToast('Logo sekolah berhasil diperbarui di Header & Kop Surat.', 'success');
+                } catch {
+                    showToast('Gagal menyimpan logo (penyimpanan browser penuh).', 'info');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetSchoolLogo() {
+            localStorage.removeItem(LOGO_STORAGE_KEY);
+            renderSchoolLogos();
+            showToast('Logo dikembalikan ke vektor default SMPN 3 Kedungbanteng.', 'info');
+        }
+
+        /* =========================================================
+           2. BANK SOAL 5 INSTRUMEN (75 BUTIR)
+           ========================================================= */
+        const RIASEC_ITEMS = [
+            { id: 'r1', dim: 'R', text: 'Saya senang memperbaiki barang elektronik, sepeda, atau merakit benda menggunakan alat teknis.' },
+            { id: 'r2', dim: 'R', text: 'Saya lebih menyukai kegiatan praktik langsung di bengkel, lab, atau lapangan dibanding duduk lama.' },
+            { id: 'r3', dim: 'R', text: 'Saya tertarik mempelajari cara kerja mesin, kelistrikan, jaringan komputer, atau budidaya tanaman.' },
+            { id: 'i1', dim: 'I', text: 'Saya senang memecahkan soal logika, matematika, atau teka-teki sains yang menantang.' },
+            { id: 'i2', dim: 'I', text: 'Saya suka melakukan pengamatan, eksperimen, atau mencari penyebab suatu fenomena secara mendalam.' },
+            { id: 'i3', dim: 'I', text: 'Saya tertarik membaca artikel ilmiah, teknologi, kedokteran, atau menganalisis data.' },
+            { id: 'a1', dim: 'A', text: 'Saya senang mengekspresikan ide melalui menggambar, desain grafis, fotografi, musik, atau menulis.' },
+            { id: 'a2', dim: 'A', text: 'Saya menyukai tugas yang membebaskan kreativitas dan imajinasi tanpa aturan kaku.' },
+            { id: 'a3', dim: 'A', text: 'Saya peka terhadap keindahan visual, perpaduan warna, tata letak, atau estetika karya.' },
+            { id: 's1', dim: 'S', text: 'Saya merasa senang ketika bisa membantu teman belajar atau mendengarkan curhat mereka.' },
+            { id: 's2', dim: 'S', text: 'Saya tertarik pada kegiatan sosial, kesehatan masyarakat, mengajar, atau merawat orang lain.' },
+            { id: 's3', dim: 'S', text: 'Saya lebih bersemangat saat bekerja dalam tim dan berinteraksi hangat dengan banyak orang.' },
+            { id: 'e1', dim: 'E', text: 'Saya berani memimpin kelompok, mengorganisasi acara sekolah, atau mengambil keputusan.' },
+            { id: 'e2', dim: 'E', text: 'Saya tertarik pada dunia bisnis, berjualan/berwirausaha, negosiasi, atau meyakinkan orang lain.' },
+            { id: 'e3', dim: 'E', text: 'Saya senang berbicara di depan umum dan menyukai target pencapaian yang jelas.' },
+            { id: 'c1', dim: 'C', text: 'Saya menyukai pekerjaan yang rapi, teratur, sistematis, dan mengikuti prosedur jelas.' },
+            { id: 'c2', dim: 'C', text: 'Saya teliti dalam mencatat data, menyusun tabel/jadwal, atau menghitung rincian keuangan.' },
+            { id: 'c3', dim: 'C', text: 'Saya nyaman bekerja dengan komputer untuk mengolah dokumen, administrasi, atau pengarsipan.' }
+        ];
+
+        const OCEAN_ITEMS = [
+            { id: 'o1', dim: 'O', rev: false, text: 'Saya memiliki rasa ingin tahu tinggi dan senang mempelajari hal-hal atau ide baru.' },
+            { id: 'o2', dim: 'O', rev: false, text: 'Saya memiliki imajinasi aktif dan senang mencoba cara kreatif menyelesaikan tugas.' },
+            { id: 'o3', dim: 'O', rev: true,  text: 'Saya kurang tertarik pada ide baru dan lebih suka melakukan sesuatu dengan cara lama saja.' },
+            { id: 'c1', dim: 'C', rev: false, text: 'Saya menyelesaikan tugas sekolah tepat waktu dan menyusun rencana sebelum bertindak.' },
+            { id: 'c2', dim: 'C', rev: false, text: 'Saya termasuk orang yang teliti, tekun, dan bertanggung jawab terhadap kewajiban.' },
+            { id: 'c3', dim: 'C', rev: true,  text: 'Saya sering menunda pekerjaan dan mudah lupa jadwal tugas sekolah.' },
+            { id: 'e1', dim: 'E', rev: false, text: 'Saya mudah bergaul, ramah, dan merasa berenergi ketika berkumpul dengan teman.' },
+            { id: 'e2', dim: 'E', rev: false, text: 'Saya tidak ragu memulai percakapan terlebih dahulu dengan orang yang baru dikenal.' },
+            { id: 'e3', dim: 'E', rev: true,  text: 'Saya cenderung sangat pendiam dan cepat lelah jika berinteraksi dalam keramaian.' },
+            { id: 'a1', dim: 'A', rev: false, text: 'Saya mudah berempati, suka bekerja sama, dan menghargai perasaan orang lain.' },
+            { id: 'a2', dim: 'A', rev: false, text: 'Saya lebih memilih menyelesaikan perbedaan pendapat dengan damai dan saling mengerti.' },
+            { id: 'a3', dim: 'A', rev: true,  text: 'Saya mudah kesal dengan kesalahan orang lain dan sulit memaafkan jika ada konflik.' },
+            { id: 'n1', dim: 'ES', rev: false, text: 'Saya mampu tetap tenang dan berpikir jernih meskipun sedang menghadapi ujian.' },
+            { id: 'n2', dim: 'ES', rev: true,  text: 'Saya mudah merasa cemas berlebihan, panik, atau khawatir terhadap hal kecil.' },
+            { id: 'n3', dim: 'ES', rev: true,  text: 'Suasana hati saya sering berubah drastis secara tiba-tiba tanpa alasan jelas.' }
+        ];
+
+        const TALENT_ITEMS = [
+            { id: 't_lg1', dim: 'Linguistik', text: 'Saya mudah memahami isi bacaan, menyusun tulisan yang jelas, dan kaya kosakata.' },
+            { id: 't_lg2', dim: 'Linguistik', text: 'Saya percaya diri bercerita, berdiskusi, berpidato, atau mempelajari bahasa asing.' },
+            { id: 't_lm1', dim: 'Logis-Matematis', text: 'Saya cepat memahami pola angka, rumus, dan hubungan sebab-akibat pelajaran eksakta.' },
+            { id: 't_lm2', dim: 'Logis-Matematis', text: 'Saya mampu menganalisis masalah rumit secara runtut dan mengambil kesimpulan logis.' },
+            { id: 't_sv1', dim: 'Visual-Spasial', text: 'Saya mudah membayangkan bentuk 3D, membaca peta/denah, atau merancang tata letak.' },
+            { id: 't_sv2', dim: 'Visual-Spasial', text: 'Saya terampil menggambar, mendesain poster, atau memadukan warna dan bentuk.' },
+            { id: 't_kj1', dim: 'Kinestetik-Jasmani', text: 'Tangan saya terampil dalam merakit, mengoperasikan alat, memasak, atau kerajinan.' },
+            { id: 't_kj2', dim: 'Kinestetik-Jasmani', text: 'Saya cepat menguasai gerakan olahraga, keterampilan fisik, atau praktik bengkel/lab.' },
+            { id: 't_ms1', dim: 'Musikal', text: 'Saya peka terhadap irama, nada, dan mudah mengingat melodi lagu atau pola bunyi.' },
+            { id: 't_ms2', dim: 'Musikal', text: 'Saya senang bernyanyi, memainkan alat musik, atau belajar sambil mendengar musik.' },
+            { id: 't_ip1', dim: 'Interpersonal', text: 'Saya peka membaca ekspresi, suasana hati, dan kebutuhan orang di sekitar saya.' },
+            { id: 't_ip2', dim: 'Interpersonal', text: 'Saya mudah menjalin kerja sama dan menjadi penengah yang baik dalam kelompok.' },
+            { id: 't_ia1', dim: 'Intrapersonal', text: 'Saya memahami kelebihan dan kelemahan diri serta tahu apa yang memotivasi saya.' },
+            { id: 't_ia2', dim: 'Intrapersonal', text: 'Saya mampu belajar mandiri, mengevaluasi kesalahan diri, dan menetapkan target pribadi.' },
+            { id: 't_nt1', dim: 'Naturalis', text: 'Saya tertarik mengamati tumbuhan, hewan, cuaca, lingkungan alam, atau pertanian.' },
+            { id: 't_nt2', dim: 'Naturalis', text: 'Saya peduli terhadap kelestarian lingkungan dan senang berkegiatan di alam terbuka.' }
+        ];
+
+        const VARK_ITEMS = [
+            { id: 'v1', dim: 'V', text: 'Saya lebih cepat paham jika guru menggunakan gambar, diagram, peta konsep, atau video.' },
+            { id: 'v2', dim: 'V', text: 'Saat mencatat, saya suka menggunakan stabilo warna-warni, panah, atau simbol visual.' },
+            { id: 'v3', dim: 'V', text: 'Saya lebih mudah mengingat letak gambar/bagan di halaman buku dibanding kalimat panjang.' },
+            { id: 'v4', dim: 'V', text: 'Saat belajar di rumah, saya senang menonton video animasi atau membuat mind-map.' },
+            { id: 'a1', dim: 'A', text: 'Saya paling mudah paham saat mendengarkan penjelasan langsung dari guru atau diskusi.' },
+            { id: 'a2', dim: 'A', text: 'Saat menghafal materi ujian, saya sering membacanya dengan suara keras/lisan.' },
+            { id: 'a3', dim: 'A', text: 'Saya senang belajar kelompok dengan cara saling tanya-jawab dan menjelaskan materi.' },
+            { id: 'a4', dim: 'A', text: 'Saya mudah mengingat informasi dari rekaman suara, podcast edukasi, atau ceramah.' },
+            { id: 'r1', dim: 'R', text: 'Saya nyaman memahami pelajaran dengan membaca buku paket, modul, atau artikel.' },
+            { id: 'r2', dim: 'R', text: 'Saya suka membuat ringkasan catatan tertulis yang rapi dengan kata-kata sendiri.' },
+            { id: 'r3', dim: 'R', text: 'Saya lebih menyukai petunjuk tugas tertulis dalam daftar poin daripada hanya lisan.' },
+            { id: 'r4', dim: 'R', text: 'Menulis ulang poin penting atau mengerjakan latihan soal tertulis membuat saya cepat hafal.' },
+            { id: 'k1', dim: 'K', text: 'Saya paling cepat paham jika langsung mempraktikkan materi atau membuat proyek nyata.' },
+            { id: 'k2', dim: 'K', text: 'Saya mudah bosan jika hanya duduk diam mendengarkan ceramah tanpa aktivitas praktik.' },
+            { id: 'k3', dim: 'K', text: 'Saya lebih mudah mengerti konsep jika dikaitkan dengan contoh nyata sehari-hari.' },
+            { id: 'k4', dim: 'K', text: 'Saat belajar, saya suka menggunakan alat peraga, simulasi langsung, atau mencoba sendiri.' }
+        ];
+
+        const SDQ_ITEMS = [
+            { id: 'sdq1',  rev: false, text: 'Dalam dua minggu terakhir, saya merasa ceria, tenang, dan bersemangat menjalani hari.' },
+            { id: 'sdq2',  rev: false, text: 'Saya mampu menjaga fokus dan konsentrasi dengan baik saat mengikuti pelajaran.' },
+            { id: 'sdq3',  rev: false, text: 'Ketika merasa sedih, marah, atau stres belajar, saya tahu cara menenangkan diri.' },
+            { id: 'sdq4',  rev: false, text: 'Saya memiliki orang (orang tua, guru, atau teman) yang dapat dipercaya untuk bercerita.' },
+            { id: 'sdq5',  rev: true,  text: 'Saya sering merasa lelah berkepanjangan, sulit tidur, atau kehilangan minat beraktivitas.' },
+            { id: 'sdq6',  rev: true,  text: 'Saya sering merasa sangat tertekan atau takut gagal memikirkan ujian & pilihan SMA/SMK.' },
+            { id: 'sdq7',  rev: false, text: 'Saya merasa aman, diterima, dan nyaman berinteraksi dengan teman di sekolah.' },
+            { id: 'sdq8',  rev: true,  text: 'Saya sering merasa sendiri atau kesulitan menyelesaikan perselisihan dengan teman.' },
+            { id: 'sdq9',  rev: false, text: 'Saya percaya dengan usaha yang tepat, saya mampu menghadapi jenjang SMA/SMK.' },
+            { id: 'sdq10', rev: false, text: 'Saya mampu mengatur waktu belajar, istirahat, dan penggunaan gawai secara seimbang.' }
+        ];
+
+        /* =========================================================
+           3. STATE & INISIALISASI (LANGSUNG MASUK WIZARD LANGKAH 1)
+           ========================================================= */
+        let currentStep = 1;
+        const totalSteps = 6;
+        let currentStudentName = 'Murid';
+
+        const STEP_TITLES = [
+            'Langkah 1 dari 6: Identitas & Biodata Murid',
+            'Langkah 2 dari 6: Minat Karir (Holland\'s RIASEC)',
+            'Langkah 3 dari 6: Kepribadian (Big Five / OCEAN)',
+            'Langkah 4 dari 6: Bakat & Kecerdasan Majemuk',
+            'Langkah 5 dari 6: Gaya Belajar (Model VARK)',
+            'Langkah 6 dari 6: Skrining Psikososial (SDQ / WHO-5)'
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderSchoolLogos();
+            setTodayDateInput();
+            renderLikertGroup('riasec-questions', RIASEC_ITEMS, 'riasec');
+            renderLikertGroup('ocean-questions', OCEAN_ITEMS, 'ocean');
+            renderLikertGroup('talent-questions', TALENT_ITEMS, 'talent');
+            renderLikertGroup('vark-questions', VARK_ITEMS, 'vark');
+            renderLikertGroup('sdq-questions', SDQ_ITEMS, 'sdq');
+            updateWizardUI();
+        });
+
+        function setTodayDateInput() {
+            const today = new Date().toISOString().split('T')[0];
+            const dateInput = document.getElementById('student-date');
+            if (dateInput && !dateInput.value) dateInput.value = today;
+        }
+
+        function renderLikertGroup(containerId, items, prefix) {
+            const container = document.getElementById(containerId);
+            const labels = ['Sangat Tidak Sesuai', 'Tidak Sesuai', 'Netral', 'Sesuai', 'Sangat Sesuai'];
+            container.innerHTML = items.map((item, idx) => `
+                <div id="q-card-${item.id}" class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 transition">
+                    <div class="flex gap-2.5 mb-3">
+                        <span class="w-6 h-6 rounded-full bg-slate-200 text-[#1E3A5F] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                        <p class="text-sm font-medium text-slate-800 leading-relaxed">${item.text}</p>
+                    </div>
+                    <div class="grid grid-cols-5 gap-1.5 sm:gap-2.5">
+                        ${[1, 2, 3, 4, 5].map(val => `
+                            <label class="cursor-pointer block">
+                                <input type="radio" name="${prefix}_${item.id}" value="${val}" class="likert-radio sr-only" onchange="clearQuestionError('${item.id}')">
+                                <div class="likert-label py-2 px-1 rounded-lg border border-slate-300 bg-white text-center hover:border-[#0F766E]">
+                                    <div class="text-sm font-bold">${val}</div>
+                                    <div class="hidden sm:block text-[10px] leading-tight mt-0.5 opacity-80">${labels[val - 1]}</div>
+                                </div>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function clearQuestionError(id) {
+            const card = document.getElementById(`q-card-${id}`);
+            if (card) {
+                card.classList.remove('border-rose-400', 'bg-rose-50/40');
+                card.classList.add('border-slate-200', 'bg-slate-50/60');
+            }
+        }
+
+        /* =========================================================
+           4. NAVIGASI WIZARD 6 LANGKAH & SIMULASI DEMO
+           ========================================================= */
+        function updateWizardUI() {
+            for (let i = 1; i <= totalSteps; i++) {
+                document.getElementById(`step-${i}`).classList.toggle('hidden', i !== currentStep);
+                const ind = document.getElementById(`step-ind-${i}`);
+                if (i === currentStep) ind.className = 'text-[#1E3A5F] font-bold';
+                else if (i < currentStep) ind.className = 'text-[#0F766E] font-semibold';
+                else ind.className = 'text-slate-400';
+            }
+            const pct = Math.round((currentStep / totalSteps) * 100);
+            document.getElementById('wizard-step-title').textContent = STEP_TITLES[currentStep - 1];
+            document.getElementById('wizard-step-percent').textContent = `${pct}%`;
+            document.getElementById('wizard-progress-bar').style.width = `${pct}%`;
+            document.getElementById('btn-prev').classList.toggle('invisible', currentStep === 1);
+            document.getElementById('btn-next-text').textContent = currentStep === totalSteps ? 'Lihat Lembar Hasil' : 'Berikutnya';
+            document.getElementById('wizard-error-banner').classList.add('hidden');
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                updateWizardUI();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function nextStep() {
+            if (!validateStep(currentStep)) return;
+            if (currentStep < totalSteps) {
+                currentStep++;
+                updateWizardUI();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                generateReport();
+            }
+        }
+
+        function validateStep(step) {
+            const banner = document.getElementById('wizard-error-banner');
+            const errText = document.getElementById('wizard-error-text');
+            banner.classList.add('hidden');
+
+            if (step === 1) {
+                const req = ['student-name', 'student-nisn', 'student-class', 'student-gender', 'student-dob', 'student-parent', 'student-dream', 'student-date'];
+                for (const id of req) {
+                    const el = document.getElementById(id);
+                    if (!el.value.trim()) {
+                        el.focus();
+                        banner.classList.remove('hidden');
+                        errText.textContent = 'Mohon lengkapi seluruh kolom biodata murid sebelum melanjutkan.';
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            const stepMap = {
+                2: { items: RIASEC_ITEMS, prefix: 'riasec' },
+                3: { items: OCEAN_ITEMS, prefix: 'ocean' },
+                4: { items: TALENT_ITEMS, prefix: 'talent' },
+                5: { items: VARK_ITEMS, prefix: 'vark' },
+                6: { items: SDQ_ITEMS, prefix: 'sdq' }
+            };
+            const { items, prefix } = stepMap[step];
+            let firstMissing = null, missingCount = 0;
+
+            for (const item of items) {
+                if (!document.querySelector(`input[name="${prefix}_${item.id}"]:checked`)) {
+                    missingCount++;
+                    const card = document.getElementById(`q-card-${item.id}`);
+                    card.classList.remove('border-slate-200', 'bg-slate-50/60');
+                    card.classList.add('border-rose-400', 'bg-rose-50/40');
+                    if (!firstMissing) firstMissing = card;
+                }
+            }
+
+            if (missingCount > 0) {
+                banner.classList.remove('hidden');
+                errText.textContent = `Masih ada ${missingCount} pernyataan yang belum dijawab pada langkah ini.`;
+                firstMissing.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return false;
+            }
+            return true;
+        }
+
+        function editAnswers() {
+            document.getElementById('view-results').classList.add('hidden');
+            document.getElementById('view-wizard').classList.remove('hidden');
+            currentStep = 1;
+            updateWizardUI();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startNewStudent() {
+            document.getElementById('assessment-form').reset();
+            setTodayDateInput();
+            for (let i = 1; i <= 3; i++) {
+                document.getElementById(`ref-${i}`).value = '';
+                syncReflection(i);
+            }
+            document.getElementById('view-results').classList.add('hidden');
+            document.getElementById('view-wizard').classList.remove('hidden');
+            currentStep = 1;
+            updateWizardUI();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast('Formulir siap untuk asesmen murid baru.', 'info');
+        }
+
+        function runDemoSimulation() {
+            document.getElementById('student-name').value = 'Rafi Pratama Wijaya';
+            document.getElementById('student-nisn').value = '0108472915 / 18';
+            document.getElementById('student-class').value = 'IX B';
+            document.getElementById('student-gender').value = 'Laki-laki';
+            document.getElementById('student-dob').value = '2011-05-14';
+            document.getElementById('student-parent').value = 'Bpk. Hendra Wijaya';
+            document.getElementById('student-dream').value = 'Network Engineer / Teknisi IT';
+            setTodayDateInput();
+
+            const riasecDemo = { r1:5,r2:5,r3:4, i1:5,i2:4,i3:5, a1:3,a2:3,a3:2, s1:3,s2:2,s3:3, e1:3,e2:3,e3:2, c1:4,c2:5,c3:5 };
+            for (const [k,v] of Object.entries(riasecDemo)) document.querySelector(`input[name="riasec_${k}"][value="${v}"]`).checked = true;
+
+            const oceanDemo = { o1:4,o2:4,o3:2, c1:5,c2:4,c3:2, e1:3,e2:3,e3:3, a1:4,a2:4,a3:2, n1:4,n2:2,n3:2 };
+            for (const [k,v] of Object.entries(oceanDemo)) document.querySelector(`input[name="ocean_${k}"][value="${v}"]`).checked = true;
+
+            const talentDemo = { t_lg1:3,t_lg2:3, t_lm1:5,t_lm2:4, t_sv1:4,t_sv2:4, t_kj1:5,t_kj2:5, t_ms1:2,t_ms2:3, t_ip1:3,t_ip2:3, t_ia1:4,t_ia2:4, t_nt1:3,t_nt2:3 };
+            for (const [k,v] of Object.entries(talentDemo)) document.querySelector(`input[name="talent_${k}"][value="${v}"]`).checked = true;
+
+            const varkDemo = { v1:5,v2:4,v3:4,v4:5, a1:3,a2:3,a3:3,a4:2, r1:3,r2:3,r3:4,r4:3, k1:5,k2:5,k3:4,k4:5 };
+            for (const [k,v] of Object.entries(varkDemo)) document.querySelector(`input[name="vark_${k}"][value="${v}"]`).checked = true;
+
+            const sdqDemo = { sdq1:4,sdq2:4,sdq3:4,sdq4:5,sdq5:2,sdq6:2,sdq7:4,sdq8:2,sdq9:5,sdq10:4 };
+            for (const [k,v] of Object.entries(sdqDemo)) document.querySelector(`input[name="sdq_${k}"][value="${v}"]`).checked = true;
+
+            generateReport();
+            showToast('Simulasi demo berhasil dimuat ke Lembar Hasil Asesmen.', 'success');
+        }
+
+        /* =========================================================
+           5. MESIN ANALISIS & RENDER LEMBAR HASIL RESMI
+           ========================================================= */
+        function generateReport() {
+            const rawDate = document.getElementById('student-date').value;
+            const dateObj = rawDate ? new Date(rawDate + 'T00:00:00') : new Date();
+            const rawDob = document.getElementById('student-dob').value;
+            const dobStr = rawDob ? formatDateID(new Date(rawDob + 'T00:00:00')) : '-';
+            const dateStr = formatDateID(dateObj);
+
+            const student = {
+                name: document.getElementById('student-name').value.trim(),
+                nisn: document.getElementById('student-nisn').value.trim(),
+                kelas: document.getElementById('student-class').value,
+                gender: document.getElementById('student-gender').value,
+                dob: dobStr,
+                parent: document.getElementById('student-parent').value.trim(),
+                dream: document.getElementById('student-dream').value.trim()
+            };
+            currentStudentName = student.name || 'Murid';
+
+            // 1. RIASEC
+            const riasecRaw = { R:0, I:0, A:0, S:0, E:0, C:0 };
+            RIASEC_ITEMS.forEach(item => riasecRaw[item.dim] += parseInt(document.querySelector(`input[name="riasec_${item.id}"]:checked`).value, 10));
+            const riasecPct = {};
+            Object.keys(riasecRaw).forEach(k => riasecPct[k] = Math.round((riasecRaw[k] / 15) * 100));
+            const riasecSorted = Object.entries(riasecPct).sort((a, b) => b[1] - a[1]);
+            const hollandCode = riasecSorted.slice(0, 3).map(x => x[0]).join('-');
+
+            // 2. OCEAN
+            const oceanRaw = { O:0, C:0, E:0, A:0, ES:0 };
+            OCEAN_ITEMS.forEach(item => {
+                let v = parseInt(document.querySelector(`input[name="ocean_${item.id}"]:checked`).value, 10);
+                if (item.rev) v = 6 - v;
+                oceanRaw[item.dim] += v;
+            });
+            const oceanPct = {};
+            Object.keys(oceanRaw).forEach(k => oceanPct[k] = Math.round((oceanRaw[k] / 15) * 100));
+
+            // 3. Kecerdasan Majemuk
+            const talentRaw = {};
+            TALENT_ITEMS.forEach(item => {
+                talentRaw[item.dim] = (talentRaw[item.dim] || 0) + parseInt(document.querySelector(`input[name="talent_${item.id}"]:checked`).value, 10);
+            });
+            const talentSorted = Object.entries(talentRaw).map(([name, sc]) => ({ name, pct: Math.round((sc / 10) * 100) })).sort((a, b) => b.pct - a.pct);
+
+            // 4. VARK
+            const varkRaw = { V:0, A:0, R:0, K:0 };
+            VARK_ITEMS.forEach(item => varkRaw[item.dim] += parseInt(document.querySelector(`input[name="vark_${item.id}"]:checked`).value, 10));
+            const varkPct = {};
+            Object.keys(varkRaw).forEach(k => varkPct[k] = Math.round((varkRaw[k] / 20) * 100));
+            const varkSorted = Object.entries(varkPct).sort((a, b) => b[1] - a[1]);
+            const varkNames = { V:'Visual', A:'Auditori', R:'Baca/Tulis', K:'Kinestetik' };
+            const isMultimodal = (varkSorted[0][1] - varkSorted[1][1]) <= 10;
+            const varkTypeLabel = isMultimodal
+                ? `Multimodal (${varkNames[varkSorted[0][0]]}–${varkNames[varkSorted[1][0]]})`
+                : `Tunggal Dominan (${varkNames[varkSorted[0][0]]})`;
+
+            // 5. SDQ / WHO-5
+            let sdqTotal = 0;
+            SDQ_ITEMS.forEach(item => {
+                let v = parseInt(document.querySelector(`input[name="sdq_${item.id}"]:checked`).value, 10);
+                if (item.rev) v = 6 - v;
+                sdqTotal += v;
+            });
+            const sdqPct = Math.round((sdqTotal / 50) * 100);
+
+            // 6. Penjurusan SMA vs SMK
+            const smaW = (riasecPct.I * 0.28) + (riasecPct.S * 0.18) + (riasecPct.A * 0.12) + (talentRaw['Logis-Matematis'] * 2.2) + (talentRaw['Linguistik'] * 2.0) + (oceanPct.O * 0.12) + (varkPct.R * 0.28) + (varkPct.V * 0.12);
+            const smkW = (riasecPct.R * 0.30) + (riasecPct.C * 0.20) + (riasecPct.E * 0.15) + (talentRaw['Kinestetik-Jasmani'] * 2.5) + (talentRaw['Visual-Spasial'] * 1.5) + (oceanPct.C * 0.10) + (varkPct.K * 0.32) + (varkPct.A * 0.08);
+            const smaScore = Math.round((smaW / (smaW + smkW)) * 100);
+            const smkScore = 100 - smaScore;
+
+            // Biodata & Tanda Tangan
+            document.getElementById('res-reg-no').textContent = `No. Reg: REG-SMPN3KDB-${dateObj.getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+            document.getElementById('res-date-display').textContent = `Tanggal: ${dateStr}`;
+            document.getElementById('res-sign-date').textContent = dateStr;
+            document.getElementById('res-sign-parent').textContent = student.parent ? `( ${student.parent} )` : '( ................................................ )';
+
+            document.getElementById('res-name').textContent = student.name;
+            document.getElementById('res-class').textContent = `Kelas ${student.kelas}`;
+            document.getElementById('res-nisn').textContent = student.nisn;
+            document.getElementById('res-gender').textContent = student.gender;
+            document.getElementById('res-dob').textContent = student.dob;
+            document.getElementById('res-parent').textContent = student.parent;
+            document.getElementById('res-dream').textContent = student.dream;
+
+            // Render RIASEC
+            document.getElementById('res-holland-code').textContent = hollandCode;
+            document.getElementById('riasec-radar-svg').innerHTML = buildRadarSVG(riasecPct);
+            const riasecMeta = {
+                R: 'Realistic (Praktis-Teknis)', I: 'Investigative (Analitis-Ilmiah)', A: 'Artistic (Kreatif-Ekspresif)',
+                S: 'Social (Sosial-Edukasi)', E: 'Enterprising (Bisnis-Kepemimpinan)', C: 'Conventional (Teratur-Sistematis)'
+            };
+            document.getElementById('riasec-bars-container').innerHTML = riasecSorted.map(([code, pct], idx) => `
+                <div>
+                    <div class="flex justify-between text-xs font-semibold mb-0.5">
+                        <span class="${idx < 3 ? 'text-[#1E3A5F]' : 'text-slate-600'}">${code} — ${riasecMeta[code]}</span>
+                        <span>${pct}%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full ${idx < 3 ? 'bg-[#1E3A5F]' : 'bg-slate-400'}" style="width:${pct}%"></div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Render OCEAN
+            const oceanMeta = [
+                { key:'O', name:'Openness (Keterbukaan)', hi:'Kreatif, ingin tahu tinggi, adaptif terhadap tantangan baru.', lo:'Praktis dan nyaman dengan panduan terstruktur.' },
+                { key:'C', name:'Conscientiousness (Ketekunan)', hi:'Disiplin, terorganisir, tekun menyelesaikan target belajar.', lo:'Fleksibel; sangat terbantu dengan jadwal belajar rutin.' },
+                { key:'E', name:'Extraversion (Interaksi Sosial)', hi:'Aktif, komunikatif, berenergi dalam diskusi tim.', lo:'Tenang dan reflektif; optimal saat belajar mandiri/tim kecil.' },
+                { key:'A', name:'Agreeableness (Empati & Keramahan)', hi:'Kooperatif, suportif, menjaga keharmonisan lingkungan.', lo:'Tegas, objektif, dan berani menyampaikan gagasan kritis.' },
+                { key:'ES', name:'Emotional Stability (Stabilitas Emosi)', hi:'Tenang menghadapi tekanan ujian & mampu mengelola stres.', lo:'Peka terhadap tekanan; perlu relaksasi & dukungan hangat.' }
+            ];
+            document.getElementById('ocean-bars-container').innerHTML = oceanMeta.map(m => {
+                const pct = oceanPct[m.key];
+                return `
+                    <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70">
+                        <div class="flex justify-between text-xs font-bold text-slate-800 mb-1">
+                            <span>${m.name}</span><span class="text-[#1E3A5F]">${pct}%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mb-1">
+                            <div class="h-full bg-[#0F766E] rounded-full" style="width:${pct}%"></div>
+                        </div>
+                        <p class="text-[11px] text-slate-600">${pct >= 60 ? m.hi : m.lo}</p>
+                    </div>`;
+            }).join('');
+
+            // Render Top 3 Talents
+            const talentTips = {
+                'Linguistik': 'Asah lewat menulis esai, debat, jurnalisme sekolah, atau bahasa asing.',
+                'Logis-Matematis': 'Kembangkan lewat olimpiade sains, pemrograman dasar, dan analisis data.',
+                'Visual-Spasial': 'Salurkan lewat desain grafis, fotografi, arsitektur, atau menggambar teknik.',
+                'Kinestetik-Jasmani': 'Optimalkan melalui praktik bengkel/lab, olahraga, robotika, atau kuliner.',
+                'Musikal': 'Asah lewat ekstrakurikuler musik, produksi audio, atau belajar dengan ritme.',
+                'Interpersonal': 'Kembangkan lewat OSIS, kerja kelompok, konselor sebaya, atau kegiatan sosial.',
+                'Intrapersonal': 'Perkuat lewat jurnal refleksi, penetapan target mandiri, dan riset pribadi.',
+                'Naturalis': 'Salurkan lewat klub pecinta alam, biologi lingkungan, atau agribisnis.'
+            };
+            document.getElementById('res-top-talents').innerHTML = talentSorted.slice(0, 3).map((t, i) => `
+                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70">
+                    <div class="text-xs font-bold text-[#1E3A5F] mb-1">${i + 1}. ${t.name} <span class="text-[#0F766E]">(${t.pct}%)</span></div>
+                    <p class="text-[11px] text-slate-600 leading-snug">${talentTips[t.name] || ''}</p>
+                </div>
+            `).join('');
+
+            // Render VARK
+            document.getElementById('res-vark-badge').textContent = varkTypeLabel;
+            const varkMeta = {
+                V: { name:'Visual (V)', color:'bg-blue-600', desc:'Paham cepat lewat gambar, diagram, warna, dan video.' },
+                A: { name:'Auditori (A)', color:'bg-amber-600', desc:'Paham cepat lewat penjelasan lisan, diskusi, dan suara.' },
+                R: { name:'Baca/Tulis (R)', color:'bg-[#1E3A5F]', desc:'Paham cepat lewat membaca modul dan merangkum teks.' },
+                K: { name:'Kinestetik (K)', color:'bg-[#0F766E]', desc:'Paham cepat lewat praktik langsung, proyek, dan simulasi.' }
+            };
+            document.getElementById('vark-bars-container').innerHTML = varkSorted.map(([code, pct], idx) => `
+                <div class="bg-white rounded-xl p-3 border ${idx === 0 || (isMultimodal && idx === 1) ? 'border-teal-400 ring-1 ring-teal-200' : 'border-slate-200'}">
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                        <span>${varkMeta[code].name}</span><span class="text-[#1E3A5F]">${pct}%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-1">
+                        <div class="h-full rounded-full ${varkMeta[code].color}" style="width:${pct}%"></div>
+                    </div>
+                    <p class="text-[11px] text-slate-600">${varkMeta[code].desc}</p>
+                </div>
+            `).join('');
+
+            const strat = getVARKStrategies(varkSorted[0][0]);
+            document.getElementById('res-vark-strategies').innerHTML = `
+                <div class="p-2.5 rounded-lg bg-slate-50"><strong class="text-[#1E3A5F] block">Cara Mencatat:</strong>${strat.note}</div>
+                <div class="p-2.5 rounded-lg bg-slate-50"><strong class="text-[#1E3A5F] block">Persiapan Ujian:</strong>${strat.exam}</div>
+                <div class="p-2.5 rounded-lg bg-slate-50"><strong class="text-[#1E3A5F] block">Lingkungan Belajar:</strong>${strat.env}</div>
+                <div class="p-2.5 rounded-lg bg-slate-50"><strong class="text-[#1E3A5F] block">Peran Orang Tua/Guru:</strong>${strat.support}</div>
+            `;
+
+            // Render SDQ / WHO-5
+            const sdqCard = document.getElementById('res-sdq-card');
+            const sdqBadge = document.getElementById('res-sdq-badge');
+            const sdqDesc = document.getElementById('res-sdq-desc');
+            if (sdqPct >= 75) {
+                sdqCard.className = 'rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 avoid-break';
+                sdqBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+                sdqBadge.textContent = `Optimal (${sdqPct}%)`;
+                sdqDesc.textContent = 'Kesejahteraan emosional, fokus belajar, dan dukungan sosial murid berada pada kondisi sangat baik untuk transisi ke jenjang SMA/SMK.';
+            } else if (sdqPct >= 55) {
+                sdqCard.className = 'rounded-xl border border-amber-200 bg-amber-50/60 p-4 avoid-break';
+                sdqBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900';
+                sdqBadge.textContent = `Cukup Baik — Perlu Penguatan (${sdqPct}%)`;
+                sdqDesc.textContent = 'Murid memiliki potensi baik namun mulai merasakan tekanan belajar. Disarankan sesi bimbingan ringan bersama Guru BK dan dialog hangat di rumah.';
+            } else {
+                sdqCard.className = 'rounded-xl border border-orange-300 bg-orange-50/70 p-4 avoid-break';
+                sdqBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-orange-100 text-orange-900';
+                sdqBadge.textContent = `Perlu Pendampingan Konseling BK (${sdqPct}%)`;
+                sdqDesc.textContent = 'Terindikasi beban stres belajar atau kelelahan emosional. Sangat disarankan menjadwalkan konseling individual suportif dan rahasia bersama Guru BK atau Psikiater.';
+            }
+
+            // Render SMA vs SMK
+            document.getElementById('res-sma-score').textContent = `${smaScore}%`;
+            document.getElementById('res-smk-score').textContent = `${smkScore}%`;
+            const top2 = riasecSorted.slice(0, 2).map(x => x[0]);
+            const smkMajors = getSMKMajors(top2);
+            const smaClusters = getSMAClusters(top2);
+            const isBalanced = Math.abs(smkScore - smaScore) <= 4;
+            const preferSMK = smkScore > smaScore;
+
+            if (isBalanced) {
+                document.getElementById('res-main-track-title').textContent = 'Seimbang: Sangat Fleksibel untuk SMA maupun SMK';
+                document.getElementById('res-track-rationale').innerHTML = `Skor kesiapan akademik SMA (${smaScore}%) dan vokasi SMK (${smkScore}%) sangat berimbang. Keputusan akhir dapat disesuaikan dengan ketersediaan sekolah di sekitar Kedungbanteng/Banyumas serta rencana kuliah.`;
+            } else if (preferSMK) {
+                document.getElementById('res-main-track-title').textContent = 'Rekomendasi Utama: SMK (Sekolah Menengah Kejuruan)';
+                document.getElementById('res-track-rationale').innerHTML = `Kombinasi Kode Holland <strong>${hollandCode}</strong>, bakat <strong>${talentSorted[0].name}</strong>, dan gaya belajar <strong>${varkTypeLabel}</strong> menunjukkan murid sangat unggul pada pembelajaran berbasis praktik dan keahlian terapan di <strong>SMK</strong>.`;
+            } else {
+                document.getElementById('res-main-track-title').textContent = 'Rekomendasi Utama: SMA (Sekolah Menengah Atas)';
+                document.getElementById('res-track-rationale').innerHTML = `Kombinasi Kode Holland <strong>${hollandCode}</strong>, bakat <strong>${talentSorted[0].name}</strong>, dan gaya belajar <strong>${varkTypeLabel}</strong> menunjukkan kesiapan analitis dan konseptual yang kuat untuk menempuh <strong>SMA</strong> menuju Perguruan Tinggi.`;
+            }
+
+            if (preferSMK) {
+                document.getElementById('res-primary-options-title').textContent = 'Jurusan SMK Paling Sesuai';
+                document.getElementById('res-primary-options-list').innerHTML = smkMajors.map(m => `<li>• <strong>${m.name}</strong> — <span class="text-slate-600">${m.desc}</span></li>`).join('');
+                document.getElementById('res-alt-track-desc').textContent = 'Rumpun mapel SMA Kurikulum Merdeka jika memilih jalur akademik:';
+                document.getElementById('res-alt-options-list').innerHTML = smaClusters.map(c => `<li>▪ <strong>${c.name}</strong> (${c.subjects})</li>`).join('');
+            } else {
+                document.getElementById('res-primary-options-title').textContent = 'Rumpun Mapel Pilihan SMA (Kurikulum Merdeka)';
+                document.getElementById('res-primary-options-list').innerHTML = smaClusters.map(c => `<li>• <strong>${c.name}</strong> — <span class="text-slate-600">${c.subjects}</span></li>`).join('');
+                document.getElementById('res-alt-track-desc').textContent = 'Pilihan jurusan SMK jika ingin menguasai keahlian praktik lebih cepat:';
+                document.getElementById('res-alt-options-list').innerHTML = smkMajors.slice(0, 3).map(m => `<li>▪ <strong>${m.name}</strong></li>`).join('');
+            }
+
+            // Render 6 Profesi
+            document.getElementById('res-professions-grid').innerHTML = getProfessions(top2).map(p => `
+                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70">
+                    <div class="font-bold text-xs sm:text-sm text-slate-900">${p.title}</div>
+                    <div class="text-[11px] font-semibold text-[#0F766E] mt-0.5 mb-1">${p.path}</div>
+                    <p class="text-[11px] text-slate-600 leading-snug">${p.desc}</p>
+                </div>
+            `).join('');
+
+            document.getElementById('view-wizard').classList.add('hidden');
+            document.getElementById('view-results').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* =========================================================
+           6. DATABASE STRATEGI, JURUSAN, PROFESI & RADAR SVG
+           ========================================================= */
+        function getVARKStrategies(code) {
+            const db = {
+                V: { note:'Gunakan mind-map, diagram alur, dan warna stabilo berbeda.', exam:'Ubah ringkasan jadi infografis atau kartu flashcard bergambar.', env:'Meja rapi, cahaya terang, minim gangguan visual.', support:'Sediakan buku bergambar, papan tulis kecil, dan video edukasi.' },
+                A: { note:'Rekam poin penting atau baca ulang catatan dengan suara pelan.', exam:'Belajar kelompok tanya-jawab atau jelaskan materi secara lisan.', env:'Ruang tenang atau dengan musik instrumental lembut.', support:'Ajak berdiskusi santai mengenai pelajaran di sekolah.' },
+                R: { note:'Buat rangkuman terstruktur bernomor dan daftar istilah penting.', exam:'Tulis ulang inti materi dan perbanyak latihan soal tertulis.', env:'Suasana hening dengan buku referensi dan alat tulis lengkap.', support:'Fasilitasi buku latihan dan instruksi tertulis yang jelas.' },
+                K: { note:'Catat langkah praktik, contoh nyata, dan sisipkan jeda 5 menit.', exam:'Lakukan simulasi praktik, percobaan, atau gunakan alat peraga.', env:'Ruang fleksibel yang memungkinkan bergerak atau praktik proyek.', support:'Dukung ekstrakurikuler praktik dan proyek kreatif di rumah.' }
+            };
+            return db[code] || db.V;
+        }
+
+        function getSMKMajors(top2) {
+            const cat = {
+                R: [
+                    { name:'Teknik Jaringan Komputer & Telekomunikasi (TJKT/TKJ)', desc:'Jaringan, server, dan infrastruktur IT.' },
+                    { name:'Teknik Otomotif / Kendaraan Ringan (TKR)', desc:'Diagnostik dan perbaikan mesin kendaraan.' },
+                    { name:'Teknik Mesin / Elektronika Industri', desc:'Pemesinan, kelistrikan, dan sistem kontrol.' },
+                    { name:'Agribisnis Tanaman / Pertanian', desc:'Budidaya modern dan pengolahan pangan.' }
+                ],
+                I: [
+                    { name:'Pengembangan Perangkat Lunak & Gim (PPLG/RPL)', desc:'Pemrograman aplikasi web & mobile.' },
+                    { name:'Teknik Jaringan Komputer & Telekomunikasi (TJKT/TKJ)', desc:'Analisis jaringan & keamanan siber.' },
+                    { name:'Layanan Kesehatan / Farmasi', desc:'Laboratorium dasar & pelayanan medis.' }
+                ],
+                A: [
+                    { name:'Desain Komunikasi Visual (DKV)', desc:'Desain grafis, fotografi, dan branding.' },
+                    { name:'Kuliner (Tata Boga)', desc:'Seni pengolahan makanan & pastry.' },
+                    { name:'Tata Busana / Animasi', desc:'Industri kreatif fesyen & multimedia.' }
+                ],
+                S: [
+                    { name:'Layanan Kesehatan / Keperawatan / Farmasi', desc:'Pendampingan medis dan empati pasien.' },
+                    { name:'Perhotelan & Pariwisata', desc:'Keramahtamahan dan komunikasi publik.' },
+                    { name:'Manajemen Perkantoran & Layanan Bisnis (MPLB)', desc:'Layanan pelanggan & tata kelola.' }
+                ],
+                E: [
+                    { name:'Bisnis Digital / Pemasaran', desc:'Digital marketing, e-commerce, wirausaha.' },
+                    { name:'Manajemen Perkantoran & Layanan Bisnis (MPLB)', desc:'Administrasi dan operasional bisnis.' },
+                    { name:'Akuntansi & Keuangan Lembaga (AKL)', desc:'Pengelolaan keuangan usaha.' }
+                ],
+                C: [
+                    { name:'Akuntansi & Keuangan Lembaga (AKL)', desc:'Pembukuan dan perangkat lunak akuntansi.' },
+                    { name:'Manajemen Perkantoran & Layanan Bisnis (MPLB)', desc:'Administrasi digital & arsip.' },
+                    { name:'Pengembangan Perangkat Lunak & Gim (PPLG/RPL)', desc:'Basis data & pemrograman terstruktur.' }
+                ]
+            };
+            return cat[top2[0]] || cat.R;
+        }
+
+        function getSMAClusters(top2) {
+            const p = top2[0];
+            if (p === 'I' || p === 'R') return [
+                { name:'Rumpun MIPA / Sains & Teknologi', subjects:'Matematika Lanjut, Fisika, Kimia, Biologi, Informatika' },
+                { name:'Rumpun Sains Terapan', subjects:'Matematika Lanjut, Informatika, Ekonomi' }
+            ];
+            if (p === 'S' || p === 'E' || p === 'C') return [
+                { name:'Rumpun Sosial-Humaniora & Ekonomi', subjects:'Ekonomi, Sosiologi, Geografi, Matematika' },
+                { name:'Rumpun Bahasa & Komunikasi', subjects:'Bahasa Inggris Lanjut, Sosiologi, Antropologi' }
+            ];
+            return [
+                { name:'Rumpun Bahasa, Seni & Budaya', subjects:'Bahasa Inggris Lanjut, Antropologi, Seni' },
+                { name:'Rumpun Ekonomi Kreatif', subjects:'Ekonomi, Sosiologi, Informatika' }
+            ];
+        }
+
+        function getProfessions(top2) {
+            const pool = {
+                R: [
+                    { title:'Network / IT Engineer', path:'SMK TJKT / S1 Teknik Komputer', desc:'Sesuai minat teknis dan gaya belajar praktik.' },
+                    { title:'Teknisi Otomotif / Mekatronika', path:'SMK TKR / D3-S1 Teknik Mesin', desc:'Selaras dengan keterampilan kinestetik dan mesin.' }
+                ],
+                I: [
+                    { title:'Software Engineer / Programmer', path:'SMK PPLG / SMA MIPA → S1 Informatika', desc:'Cocok dengan kekuatan logika dan pemecahan masalah.' },
+                    { title:'Dokter / Analis Kesehatan', path:'SMA MIPA → S1 Kedokteran / Farmasi', desc:'Memadukan investigasi ilmiah dan pelayanan kesehatan.' }
+                ],
+                A: [
+                    { title:'UI/UX & Graphic Designer', path:'SMK DKV / S1 DKV', desc:'Menyalurkan kepekaan visual dan kreativitas digital.' },
+                    { title:'Content Creator / Arsitek', path:'SMK DKV / S1 Arsitektur', desc:'Menggabungkan estetika dengan perancangan karya.' }
+                ],
+                S: [
+                    { title:'Psikolog / Guru BK / Pendidik', path:'SMA Soshum → S1 Psikologi / Pendidikan', desc:'Selaras dengan empati tinggi dan jiwa membimbing.' },
+                    { title:'Perawat / Fisioterapis', path:'SMK Kesehatan / D3-S1 Keperawatan', desc:'Menggabungkan kepedulian sosial dan praktik medis.' }
+                ],
+                E: [
+                    { title:'Digital Marketer / Wirausaha', path:'SMK Bisnis Digital / S1 Manajemen', desc:'Cocok dengan kepemimpinan dan orientasi target.' },
+                    { title:'Project Manager / Public Relations', path:'SMA Soshum → S1 Ilmu Komunikasi', desc:'Mengoptimalkan koordinasi tim dan komunikasi.' }
+                ],
+                C: [
+                    { title:'Akuntan / Staf Keuangan', path:'SMK AKL / S1 Akuntansi', desc:'Sesuai ketelitian tinggi dan keteraturan data.' },
+                    { title:'Data Analyst / Admin Sistem', path:'SMK PPLG/MPLB / S1 Sistem Informasi', desc:'Mengelola data sistematis untuk keputusan bisnis.' }
+                ]
+            };
+            const list = [...pool[top2[0]], ...pool[top2[1]]];
+            const others = ['I','E','C','S','R','A'].filter(k => !top2.includes(k));
+            list.push(pool[others[0]][0], pool[others[1]][0]);
+            return list.slice(0, 6);
+        }
+
+        function buildRadarSVG(pctObj) {
+            const dims = ['R','I','A','S','E','C'];
+            const cx = 140, cy = 140, maxR = 90;
+            const angles = dims.map((_, i) => (Math.PI / 3) * i - Math.PI / 2);
+            let grids = '', axes = '', dots = '';
+
+            [0.25, 0.5, 0.75, 1].forEach(s => {
+                const pts = angles.map(a => `${(cx + maxR * s * Math.cos(a)).toFixed(1)},${(cy + maxR * s * Math.sin(a)).toFixed(1)}`).join(' ');
+                grids += `<polygon points="${pts}" fill="none" stroke="#CBD5E1" stroke-width="1"/>`;
+            });
+            angles.forEach(a => axes += `<line x1="${cx}" y1="${cy}" x2="${(cx + maxR * Math.cos(a)).toFixed(1)}" y2="${(cy + maxR * Math.sin(a)).toFixed(1)}" stroke="#CBD5E1" stroke-width="1"/>`);
+
+            const dataPts = dims.map((d, i) => {
+                const r = (pctObj[d] / 100) * maxR;
+                return `${(cx + r * Math.cos(angles[i])).toFixed(1)},${(cy + r * Math.sin(angles[i])).toFixed(1)}`;
+            }).join(' ');
+
+            dims.forEach((d, i) => {
+                const r = (pctObj[d] / 100) * maxR;
+                const dx = (cx + r * Math.cos(angles[i])).toFixed(1);
+                const dy = (cy + r * Math.sin(angles[i])).toFixed(1);
+                const lx = (cx + (maxR + 22) * Math.cos(angles[i])).toFixed(1);
+                const ly = (cy + (maxR + 22) * Math.sin(angles[i]) + 4).toFixed(1);
+                dots += `<circle cx="${dx}" cy="${dy}" r="4" fill="#1E3A5F" stroke="#FFF" stroke-width="1.5"/>`;
+                dots += `<text x="${lx}" y="${ly}" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">${d} (${pctObj[d]}%)</text>`;
+            });
+
+            return `<svg viewBox="0 0 280 280" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">${grids}${axes}<polygon points="${dataPts}" fill="rgba(15,118,110,0.22)" stroke="#1E3A5F" stroke-width="2.5"/>${dots}</svg>`;
+        }
+
+        /* =========================================================
+           7. REFLEKSI, EKSPOR PDF & PRINT A4
+           ========================================================= */
+        function syncReflection(num) {
+            const val = document.getElementById(`ref-${num}`).value.trim();
+            const out = document.getElementById(`ref-out-${num}`);
+            if (val) {
+                out.textContent = val;
+                out.classList.remove('italic', 'text-slate-500');
+                out.classList.add('text-slate-800');
+            } else {
+                out.textContent = '(Belum diisi)';
+                out.classList.add('italic', 'text-slate-500');
+                out.classList.remove('text-slate-800');
+            }
+        }
+
+        async function downloadPDF() {
+            for (let i = 1; i <= 3; i++) syncReflection(i);
+            const btn = document.getElementById('btn-download-pdf');
+            const orig = btn.innerHTML;
+            const safeName = currentStudentName.replace(/[^a-zA-Z0-9]+/g, '_');
+            const filename = `Hasil_Asesmen_SMPN3_Kedungbanteng_${safeName}.pdf`;
+
+            if (typeof html2pdf === 'undefined') {
+                showToast('Mode offline terdeteksi. Membuka dialog Cetak / Simpan sebagai PDF...', 'info');
+                window.print();
+                return;
+            }
+
+            try {
+                btn.disabled = true;
+                btn.innerHTML = '<span>Menyiapkan PDF...</span>';
+                const el = document.getElementById('report-container');
+                el.classList.add('pdf-export-mode');
+
+                await html2pdf().set({
+                    margin: [8, 10, 8, 10],
+                    filename,
+                    image: { type: 'jpeg', quality: 0.96 },
+                    html2canvas: { scale: 2, useCORS: true, logging: false },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                    pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+                }).from(el).save();
+
+                el.classList.remove('pdf-export-mode');
+                showToast(`File ${filename} berhasil diunduh.`, 'success');
+            } catch (err) {
+                console.error(err);
+                document.getElementById('report-container').classList.remove('pdf-export-mode');
+                showToast('Gagal ekspor otomatis. Dialihkan ke Print / Simpan PDF.', 'info');
+                window.print();
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = orig;
+            }
+        }
+
+        function printReport() {
+            for (let i = 1; i <= 3; i++) syncReflection(i);
+            window.print();
+        }
+
+        /* =========================================================
+           8. UTILITAS TOAST & FORMAT TANGGAL INDONESIA
+           ========================================================= */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const cls = type === 'success' ? 'bg-[#0F766E] text-white border-teal-800' : 'bg-[#1E3A5F] text-white border-slate-800';
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium fade-in ${cls}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function formatDateID(dateObj) {
+            const m = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+            return `${dateObj.getDate()} ${m[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
+        }
+    </script>
+</body>
+</html>
